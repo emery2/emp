@@ -15,6 +15,11 @@ const settingsNav: Array<{
     permission: 'settings.view',
   },
   {
+    label: 'Integrations',
+    to: '/settings/integrations',
+    permission: 'settings.view',
+  },
+  {
     label: 'Branding',
     to: '/settings/branding',
     permission: 'settings.view',
@@ -33,6 +38,11 @@ const settingsNav: Array<{
     label: 'Modules',
     to: '/settings/modules',
     permission: 'modules.configure',
+  },
+  {
+    label: 'Tenants',
+    to: '/settings/tenants',
+    permission: 'tenants.provision',
   },
   {
     label: 'Feature entitlements',

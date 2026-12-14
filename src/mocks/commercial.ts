@@ -43,6 +43,7 @@ let quotationStore: QuotationRecord[] = [
     number: 'Q-2026-0200',
     opportunityId: 'opp-101',
     accountName: 'Helios Energy',
+    recipientEmail: 'ingrid.bauer@helios.example',
     ownerUserId: 'user-crm',
     ownerName: 'Amara Diallo',
     status: 'pending_finance',
@@ -97,6 +98,7 @@ export function listQuotations(): QuotationRecord[] {
     ...item,
     lines: item.lines.map((line) => ({ ...line })),
     decisions: [...item.decisions],
+    emailDeliveries: item.emailDeliveries?.map((entry) => ({ ...entry })),
   }))
 }
 
@@ -107,6 +109,7 @@ export function getQuotation(id: string): QuotationRecord | undefined {
         ...found,
         lines: found.lines.map((line) => ({ ...line })),
         decisions: [...found.decisions],
+        emailDeliveries: found.emailDeliveries?.map((entry) => ({ ...entry })),
       }
     : undefined
 }
@@ -116,6 +119,7 @@ export function replaceQuotations(next: QuotationRecord[]): void {
     ...item,
     lines: item.lines.map((line) => ({ ...line })),
     decisions: [...item.decisions],
+    emailDeliveries: item.emailDeliveries?.map((entry) => ({ ...entry })),
   }))
 }
 

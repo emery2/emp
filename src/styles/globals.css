@@ -130,6 +130,32 @@
   }
 }
 
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  html,
+  body {
+    background: white !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  #emp-print-root {
+    display: block !important;
+  }
+
+  .print-document {
+    max-width: none !important;
+    box-shadow: none !important;
+  }
+}
+
 @layer utilities {
   @keyframes grow-bar {
     from {

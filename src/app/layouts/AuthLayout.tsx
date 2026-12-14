@@ -2,8 +2,8 @@ import { Outlet } from 'react-router-dom'
 
 export function AuthLayout() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4">
-      <div className="w-full max-w-md bg-surface p-6 md:p-8">
+    <div className="min-h-screen overflow-y-auto bg-background p-4">
+      <div className="mx-auto my-8 w-full max-w-md bg-surface p-6 md:p-8">
         <div className="mb-6">
           <p className="text-overline uppercase tracking-wide text-text-muted">
             Enterprise Management Platform

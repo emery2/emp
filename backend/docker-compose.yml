@@ -1,0 +1,96 @@
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: emp
+      POSTGRES_PASSWORD: emp
+      POSTGRES_DB: emp
+    ports:
+      - "5432:5432"
+    volumes:
+      - emp_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U emp -d emp"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: empminio
+      MINIO_ROOT_PASSWORD: empminio-secret
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - emp_minio_data:/data
+
+  minio-init:
+    image: minio/mc:latest
+    depends_on:
+      - minio
+    entrypoint: >
+      /bin/sh -c "
+      sleep 3;
+      mc alias set local http://minio:9000 empminio empminio-secret;
+      mc mb -p local/emp-documents || true;
+      exit 0;
+      "
+
+  api:
+    build: .
+    env_file:
+      - .env.example
+    environment:
+      EMP_DATABASE_URL: postgresql+asyncpg://emp:emp@db:5432/emp
+      EMP_REDIS_URL: redis://redis:6379/0
+      EMP_CELERY_BROKER_URL: redis://redis:6379/1
+      EMP_CELERY_RESULT_BACKEND: redis://redis:6379/2
+      EMP_S3_ENDPOINT_URL: http://minio:9000
+      EMP_CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_started
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    volumes:
+      - .:/app
+
+  worker:
+    build: .
+    env_file:
+      - .env.example
+    environment:
+      EMP_DATABASE_URL: postgresql+asyncpg://emp:emp@db:5432/emp
+      EMP_CELERY_BROKER_URL: redis://redis:6379/1
+      EMP_CELERY_RESULT_BACKEND: redis://redis:6379/2
+      EMP_S3_ENDPOINT_URL: http://minio:9000
+    depends_on:
+      redis:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+    command: celery -A app.workers.celery_app.celery_app worker --loglevel=INFO
+    volumes:
+      - .:/app
+
+volumes:
+  emp_pg_data:
+  emp_minio_data:

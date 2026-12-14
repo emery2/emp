@@ -38,6 +38,10 @@ import {
 import { ProductDetailPage } from '@/features/marketing/ProductDetailPage'
 import { ProductsPage } from '@/features/marketing/ProductsPage'
 import { WhyEmpPage } from '@/features/marketing/WhyEmpPage'
+import { EvaluationReleaseDetailPage } from '@/features/evaluations/EvaluationReleaseDetailPage'
+import { EvaluationRespondPage } from '@/features/evaluations/EvaluationRespondPage'
+import { EvaluationsHrPage } from '@/features/evaluations/EvaluationsHrPage'
+import { EvaluationsMinePage } from '@/features/evaluations/EvaluationsMinePage'
 import { LeaveDetailPage } from '@/features/leave/LeaveDetailPage'
 import { LeaveHistoryPage } from '@/features/leave/LeaveHistoryPage'
 import { LeaveHrQueuePage } from '@/features/leave/LeaveHrQueuePage'
@@ -53,7 +57,9 @@ import { BrandingPage } from '@/features/settings/BrandingPage'
 import { DepartmentsPage } from '@/features/settings/DepartmentsPage'
 import { FeatureConfigPage } from '@/features/settings/FeatureConfigPage'
 import { FeatureEntitlementsPage } from '@/features/settings/FeatureEntitlementsPage'
+import { IntegrationsPage } from '@/features/settings/IntegrationsPage'
 import { ModulesPage } from '@/features/settings/ModulesPage'
+import { TenantsPage } from '@/features/settings/TenantsPage'
 import { OrganizationPage } from '@/features/settings/OrganizationPage'
 import { SettingsLayout } from '@/features/settings/SettingsLayout'
 import { UsersRolesPage } from '@/features/settings/UsersRolesPage'
@@ -235,6 +241,46 @@ export const router = createBrowserRouter([
                       {
                         path: '/profile/changes/:id',
                         element: <ProfileChangeDetailPage />,
+                      },
+                    ],
+                  },
+                ],
+              },
+              {
+                element: <RequireFeature featureKey="hr.evaluations" />,
+                children: [
+                  {
+                    element: (
+                      <RequirePermission
+                        permissions={[
+                          'evaluations.release',
+                          'evaluations.view.hr',
+                        ]}
+                      />
+                    ),
+                    children: [
+                      {
+                        path: '/evaluations/hr',
+                        element: <EvaluationsHrPage />,
+                      },
+                      {
+                        path: '/evaluations/hr/:id',
+                        element: <EvaluationReleaseDetailPage />,
+                      },
+                    ],
+                  },
+                  {
+                    element: (
+                      <RequirePermission permission="evaluations.respond" />
+                    ),
+                    children: [
+                      {
+                        path: '/evaluations/mine',
+                        element: <EvaluationsMinePage />,
+                      },
+                      {
+                        path: '/evaluations/:id',
+                        element: <EvaluationRespondPage />,
                       },
                     ],
                   },
@@ -502,6 +548,7 @@ export const router = createBrowserRouter([
                   'modules.configure',
                   'features.entitle',
                   'features.configure',
+                  'tenants.provision',
                 ]}
               />
             ),
@@ -515,6 +562,10 @@ export const router = createBrowserRouter([
                     element: <Navigate to="organization" replace />,
                   },
                   { path: 'organization', element: <OrganizationPage /> },
+                  {
+                    path: 'integrations',
+                    element: <IntegrationsPage />,
+                  },
                   { path: 'branding', element: <BrandingPage /> },
                   { path: 'departments', element: <DepartmentsPage /> },
                   {
@@ -531,6 +582,14 @@ export const router = createBrowserRouter([
                     ),
                     children: [
                       { path: 'modules', element: <ModulesPage /> },
+                    ],
+                  },
+                  {
+                    element: (
+                      <RequirePermission permission="tenants.provision" />
+                    ),
+                    children: [
+                      { path: 'tenants', element: <TenantsPage /> },
                     ],
                   },
                   {

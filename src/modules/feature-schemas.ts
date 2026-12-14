@@ -34,6 +34,8 @@ export const evaluationsConfigSchema = z
     periodType: z
       .enum(['calendar_year', 'fiscal_year', 'custom'])
       .default('calendar_year'),
+    /** Default cadence when HR releases a questionnaire. */
+    defaultCadence: z.enum(['weekly', 'monthly']).default('monthly'),
   })
   .refine((value) => value.ratingMin <= value.ratingMax, {
     message: 'ratingMin must be <= ratingMax',

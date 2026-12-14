@@ -1,5 +1,6 @@
 import type { AppUser } from '@/types/access'
 import type { FeatureFlag } from '@/types'
+import { listProvisionedUsers } from '@/mocks/provisioned-users'
 
 export const defaultFeatureFlags: Record<FeatureFlag, boolean> = {
   'crm.enabled': true,
@@ -202,16 +203,26 @@ export const demoUsers: AppUser[] = [
   },
 ]
 
+function allUsers(): AppUser[] {
+  return [...demoUsers, ...listProvisionedUsers()]
+}
+
 export function findUserById(id: string): AppUser | undefined {
-  return demoUsers.find((user) => user.id === id)
+  return allUsers().find((user) => user.id === id)
 }
 
 export function findUserByEmail(email: string): AppUser | undefined {
-  return demoUsers.find(
+  return allUsers().find(
     (user) => user.email.toLowerCase() === email.toLowerCase(),
   )
 }
 
 export function getDirectReports(managerId: string): AppUser[] {
-  return demoUsers.filter((user) => user.managerId === managerId && user.isActive)
+  return allUsers().filter(
+    (user) => user.managerId === managerId && user.isActive,
+  )
+}
+
+export function listAllUsers(): AppUser[] {
+  return allUsers()
 }

@@ -1,14 +1,7 @@
 import type { Tenant } from '@/types'
+import { mockTenantRepository } from '@/shared/repositories/tenant-repository'
 
-export const tenants: Tenant[] = [
-  {
-    id: 'tenant-norf',
-    name: 'NORF Industries',
-    primaryColor: '#0070F2',
-  },
-  {
-    id: 'tenant-apex',
-    name: 'Apex Logistics',
-    primaryColor: '#107E3E',
-  },
-]
+/** Live tenant list (mutable via Super Admin provisioning). */
+export function listTenants(): Tenant[] {
+  return mockTenantRepository.list()
+}

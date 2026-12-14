@@ -34,6 +34,15 @@ Frontend permission checks, module flags, feature flags, and demo-user switching
 - Disabling a module clears effective access to its features without deleting stored data.
 - `features.entitle` and `features.configure` are distinct permissions.
 
+## Tenant / company registration (PRD Phase 1)
+
+- Only **platform Super Administrator** (or the automated sign-up API acting as the platform) may create a tenant. Org Admin, HR, and employees must receive **403** on create-tenant.
+- Provisioning is atomic: tenant row, default roles, first Organization Administrator user, default module/feature entitlements, storage folder, welcome email.
+- Public self-serve sign-up (when enabled) must call the same provisioning path; it must not skip admin creation or entitlements.
+- After create, only the Organization Administrator (and roles they grant) maintain company profile, departments, and user invites inside that tenant.
+- Super Admin may still change entitlements; they must not silently rewrite tenant people data.
+- See `docs/TENANT_ONBOARDING.md`.
+
 ## Digital signatures (planned F5 — document now)
 
 Real external provider integration (e.g. DocuSign) will require:
@@ -57,12 +66,23 @@ Frontend F5 ships a **mock** adapter only.
 - Apply approvals using the **`config_version_id` frozen at submit**, not the latest config.
 - Immutable field history: every applied change stores from/to, actor, reason, optional request id.
 
-## Goals / evaluations (planned F3–F4)
+## Goals (planned F3)
 
-- Segregation of duties: no self-approval of goals, evaluations, or appeals.
-- Evaluation visibility: deny by default except employee, reviewer chain, and HR.
-- Store immutable history of ratings and comments.
-- Bind each in-progress goal set / evaluation cycle to the `config_version_id` active at start.
+- Segregation of duties: no self-approval of goals.
+- Bind each in-progress goal set to the `config_version_id` active at start.
+
+## Evaluations (questionnaire slice — F4 partial)
+
+- Feature gate: `hr.evaluations` must be entitled; `can()` checks before release/respond/view.
+- Release: `evaluations.release` only; **custom question set** required (rating bar and/or text); status draft → released → closed; window `opensAt`/`closesAt`.
+- Respond: `evaluations.respond`; one submit per employee per release; validate required rating/text; ratings are scale bars (not free dropdown-only UX).
+- Reviewer assignment (frozen on submit; no self-review):
+  - Non-HR employee → HR Officer
+  - HR Officer → **HR Head**
+  - HR Head → **Organization Administrator** (CEO fallback)
+- View filter: assigned reviewer always; HR Head may oversee employees + HR officers; never own submission; never HR Head→Admin chain for peers.
+- Freeze `configVersionId` (rating scale etc.) on the release at publish time.
+- Full goal-linked cycles + appeals still planned (F4 remainder).
 
 ## Update log
 
@@ -71,3 +91,6 @@ Frontend F5 ships a **mock** adapter only.
 | 2026-10-27 | Initial checklist from M0 audit (EMP PRD v3.0) |
 | 2026-11-03 | F1: feature entitlements, config versioning, `can()`, signature integration notes |
 | 2026-11-03 | F2: profile self-service sensitivity, HR approval, config snapshot, field history |
+| 2026-12-10 | Tenant provisioning: Super Admin only; atomic company + first Org Admin |
+| 2026-12-14 | Evaluations questionnaire: release/respond/view, config snapshot, feature gate |
+| 2026-12-15 | Custom questions, rating bars, HR SoD reviewer chain (HR→Head→Org Admin) |

@@ -10,7 +10,7 @@ import type {
   FeatureConfigVersionRecord,
 } from '@/shared/contracts'
 import { storageGet, storageSet } from '@/shared/repositories/storage'
-import { tenants } from '@/mocks/tenants'
+import { mockTenantRepository } from '@/shared/repositories/tenant-repository'
 
 const STORAGE_VERSIONS = 'emp-feature-config-versions-v1'
 const STORAGE_AUDIT = 'emp-feature-config-audit-v1'
@@ -66,7 +66,7 @@ function seedTenantIfNeeded(tenantId: string): void {
   persist()
 }
 
-for (const tenant of tenants) {
+for (const tenant of mockTenantRepository.list()) {
   seedTenantIfNeeded(tenant.id)
 }
 
@@ -193,7 +193,7 @@ export const mockFeatureConfigRepository: FeatureConfigRepository = {
 export function __resetFeatureConfigForTests(): void {
   versions = []
   auditLog = []
-  for (const tenant of tenants) {
+  for (const tenant of mockTenantRepository.list()) {
     seedTenantIfNeeded(tenant.id)
   }
 }

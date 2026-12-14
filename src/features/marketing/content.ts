@@ -363,19 +363,112 @@ export const megaMenus: Record<MegaMenuId, MegaMenuPanel> = {
 }
 
 export const heroTechLogos = [
-  'SAP',
+  'Notion',
+  'Gmail',
+  'Google Docs',
+  'Google Sheets',
+  'Google Drive',
+  'Slack',
+  'Microsoft Teams',
   'Microsoft 365',
+  'Outlook',
+  'SAP',
+  'Salesforce',
+  'Power BI',
+  'WhatsApp Business',
   'Azure',
   'AWS',
-  'Salesforce',
-  'Oracle',
-  'Google Workspace',
-  'Power BI',
-  'Slack',
-  'Teams',
-  'PostgreSQL',
-  'WhatsApp Business',
 ] as const
+
+export interface ToolIntegration {
+  id: string
+  name: string
+  category: string
+  summary: string
+  how: string[]
+  accent: string
+}
+
+export const toolIntegrations: ToolIntegration[] = [
+  {
+    id: 'gmail',
+    name: 'Gmail',
+    category: 'Email',
+    summary:
+      'Route leave, CRM, and Service Desk notifications through the inboxes your team already lives in.',
+    how: [
+      'Approval requests and SLA alerts land in Gmail threads',
+      'Reply-to-approve paths for line managers on the go',
+      'Customer and partner mail stays linked to Party records',
+    ],
+    accent: '#ea4335',
+  },
+  {
+    id: 'google-docs',
+    name: 'Google Docs',
+    category: 'Documents',
+    summary:
+      'Keep policies, offer letters, and deal notes in Docs without breaking EMP’s document trail.',
+    how: [
+      'Attach live Docs to leave, opportunities, and tickets',
+      'HR packs and SOWs open in the editor people know',
+      'Version history stays with the Google file; EMP stores the link + audit',
+    ],
+    accent: '#4285f4',
+  },
+  {
+    id: 'google-sheets',
+    name: 'Google Sheets',
+    category: 'Spreadsheets',
+    summary:
+      'Export pipelines, headcount, and scorecards to Sheets for ad-hoc analysis—then pull numbers back when needed.',
+    how: [
+      'One-click exports from CRM, EPM, and Projects',
+      'Scheduled sync for department planning workbooks',
+      'Finance and HoDs model scenarios without leaving Sheets',
+    ],
+    accent: '#34a853',
+  },
+  {
+    id: 'notion',
+    name: 'Notion',
+    category: 'Knowledge',
+    summary:
+      'Publish playbooks and project wikis in Notion while EMP remains the system of record for people and work.',
+    how: [
+      'Push project briefs and handoff notes into Notion pages',
+      'Embed EMP status blocks next to team docs',
+      'Search company knowledge without duplicating employee masters',
+    ],
+    accent: '#111111',
+  },
+  {
+    id: 'drive',
+    name: 'Google Drive',
+    category: 'Files',
+    summary:
+      'Central file storage for contracts, IDs, and attachments with permission-aware links from EMP.',
+    how: [
+      'Drag-and-drop uploads land in Drive folders by module',
+      'Shared drives for HR and Legal with EMP ACL checks',
+      'Expiry reminders for agreements and partner packs',
+    ],
+    accent: '#fbbc04',
+  },
+  {
+    id: 'slack-teams',
+    name: 'Slack & Teams',
+    category: 'Chat',
+    summary:
+      'Surface approvals and ticket pings where conversations already happen.',
+    how: [
+      'Channel alerts for leave queues and deal stage changes',
+      'Deep links back into the EMP record',
+      'Quiet hours and role-based routing per department',
+    ],
+    accent: '#611f69',
+  },
+]
 
 export interface IntelligentAppCategory {
   id: string
@@ -482,7 +575,7 @@ export const marketingFooterColumns = [
       { label: 'Shared Core', to: '/why-emp' },
       { label: 'EMP Applications', to: '/products' },
       { label: 'Hierarchy & Permissions', to: '/why-emp' },
-      { label: 'Integrations', to: '/company' },
+      { label: 'Integrations', to: '/#integrations' },
       { label: 'Enterprise Capabilities', to: '/company' },
     ],
   },
