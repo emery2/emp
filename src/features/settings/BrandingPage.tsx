@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ImagePlus, Trash2 } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { useForm } from 'react-hook-form'
+import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 import { z } from 'zod'
 import {
@@ -107,7 +108,7 @@ export function BrandingPage() {
     <div className="max-w-3xl">
       <PageHeader
         title="Branding"
-        description="Logo, primary color, shell header, and footer for this organization."
+        description="Logo, primary color, header, and footer. Applied in the app shell and on printable documents (e.g. Sales → Quotations → Print / PDF)."
       />
       <form
         className="space-y-6 bg-surface p-4 md:p-6"
@@ -291,6 +292,17 @@ export function BrandingPage() {
           </Button>
         </div>
       </form>
+      <p className="mt-4 text-xs text-text-muted">
+        See it on paper:{' '}
+        <Link
+          to="/erp/quotations"
+          className="font-medium text-primary hover:underline"
+        >
+          open a quotation
+        </Link>{' '}
+        → <span className="font-medium text-text-secondary">Print / PDF</span>.
+        Browser “Save as PDF” uses this letterhead.
+      </p>
     </div>
   )
 }

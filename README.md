@@ -1,26 +1,28 @@
-<<<<<<< HEAD
 # EMP — Enterprise Management Platform
 
-Integrated enterprise SaaS frontend spanning HCM, CRM, PRM, ERP, SCM/manufacturing, CX, EPM, and projects. UI follows [`design.md`](./design.md) (SAP Analytics / Fiori Horizon flat surfaces).
+Integrated enterprise SaaS spanning HR, CRM, PRM, ERP, Service Desk, EPM, and projects. UI follows [`design.md`](./design.md) (SAP Analytics / Fiori Horizon). Backend target stack is FastAPI per [`docs/PRD.md`](./docs/PRD.md).
 
 ## Stack
 
-React 18 · Vite · TypeScript · Tailwind CSS · shadcn/ui-style primitives · React Query · React Router · Lucide · Recharts · Vitest
+| Layer | Tech |
+|-------|------|
+| Frontend | React 18 · Vite · TypeScript · Tailwind · shadcn/ui · React Query · React Router · Lucide · Recharts · Vitest |
+| Backend | FastAPI · SQLAlchemy 2 async · Pydantic · Postgres · Redis/Celery · MinIO ([`backend/`](./backend/)) |
 
-## Quick start
+## Frontend quick start
 
 ```bash
 npm install
 npm run dev
 ```
 
-Public landing: `/` · App (after login): `/app` (role-specific dashboard redirect)
+Public landing: `/` · App (after login): `/app`
 
 ### Demo login
 
 Password for **all** demo accounts: `password`
 
-Use the **Demo accounts** list on `/login`, ShellBar **Switch demo user**, and ShellBar **Organization** switcher (tenant branding).
+Use the **Demo accounts** list on `/login`, ShellBar **Switch demo user**, and ShellBar **Organization** switcher.
 
 | Email | Role |
 |-------|------|
@@ -38,25 +40,23 @@ Use the **Demo accounts** list on `/login`, ShellBar **Switch demo user**, and S
 | `admin@norf.example` | System Administrator |
 | `auditor@norf.example` | Employee + HR permission overrides |
 
-### Functional demo paths
+## Backend quick start (Phase 0 scaffold)
 
-**Leave (HCM)**  
-1. `employee@norf.example` → Request leave → submit  
-2. `hod.eng@norf.example` → Manager approvals → Approve  
-3. `hr@norf.example` → HR verification → Verify  
+```bash
+cd backend
+docker compose up --build
+```
 
-**CRM → ERP quotation**  
-1. `sales@norf.example` → Opportunities → open `opp-100` (or create one) → Convert to ERP quotation  
-2. `finance@norf.example` → Quotations → Approve (Finance)  
-3. Sales can then **Mark sent to customer**
+- Docs: http://localhost:8000/docs  
+- Health: http://localhost:8000/health  
 
-Forbidden routes → `/access-denied`. Disabled modules (Settings → Modules) also deny module routes.
+Details: [`backend/README.md`](./backend/README.md)
 
 ## Security disclaimer
 
-**UI permission checks and module flags are prototype-only.** Production FastAPI must independently enforce every permission, module entitlement, and record-level scope.
+**UI permission checks and module flags are prototype-only.** Production FastAPI must independently enforce every permission, module entitlement, and record-level scope. See [`docs/SERVER_ENFORCEMENT.md`](./docs/SERVER_ENFORCEMENT.md).
 
-## Scripts
+## Scripts (frontend)
 
 | Command | Description |
 |---------|-------------|
@@ -68,10 +68,7 @@ Forbidden routes → `/access-denied`. Disabled modules (Settings → Modules) a
 ## Architecture
 
 - `src/access` — permissions, roles, modules, evaluate, gates
-- `src/api` — React Query functions (FastAPI-ready boundaries)
+- `src/api` — React Query functions (swap layer for FastAPI)
 - `src/mocks` — org hierarchy, users, leave, commercial, modules, branding
-- `src/components/shared/workflow` — reusable approval timeline + actions
-- `src/features` — domain UIs (auth, dashboards, leave, crm, erp, settings, …)
-=======
-# emp
->>>>>>> 0317fafc31b1bb73bf03edbd2d13073c6215d801
+- `backend/` — FastAPI scaffold (Phase 0)
+- `docs/` — PRD, design, module model, server enforcement

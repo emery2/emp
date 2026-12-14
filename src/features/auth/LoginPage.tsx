@@ -3,7 +3,6 @@ import { useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { z } from 'zod'
 import { primaryDashboardPath } from '@/access/evaluate'
-import { ROLE_DEFINITIONS, type RoleId } from '@/access/roles'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -91,27 +90,25 @@ export function LoginPage() {
         <p className="mt-1 text-xs text-text-muted">
           Switch instantly between roles for development.
         </p>
-        <ul className="mt-3 max-h-64 space-y-2 overflow-auto">
-          {demoAccounts.map((account) => {
-            const roleId = account.roleIds[0] as RoleId
-            const roleLabel = ROLE_DEFINITIONS[roleId]?.label ?? account.roleIds[0]
-            return (
-              <li key={account.id}>
-                <button
-                  type="button"
-                  className="w-full bg-surface-hover px-3 py-2 text-left hover:bg-sidebar-active"
-                  onClick={() => void enterAs(account.id)}
-                >
-                  <p className="text-sm font-medium">
-                    {account.firstName} {account.lastName}
-                  </p>
-                  <p className="text-xs text-text-secondary">
-                    {roleLabel} · {getDepartmentName(account.departmentId)}
-                  </p>
-                </button>
-              </li>
-            )
-          })}
+        <ul className="mt-3 max-h-[min(22rem,50vh)] space-y-2 overflow-y-auto overscroll-contain pr-1">
+          {demoAccounts.map((account) => (
+            <li key={account.id}>
+              <button
+                type="button"
+                className="w-full bg-surface-hover px-3 py-2 text-left hover:bg-sidebar-active"
+                onClick={() => void enterAs(account.id)}
+              >
+                <p className="text-sm font-semibold text-text-primary">
+                  {account.title}
+                </p>
+                <p className="text-xs text-text-secondary">
+                  {account.firstName} {account.lastName}
+                  {' · '}
+                  {getDepartmentName(account.departmentId)}
+                </p>
+              </button>
+            </li>
+          ))}
         </ul>
         <p className="mt-3 text-[11px] leading-4 text-text-muted">
           {ACCESS_CONTROL_DISCLAIMER}

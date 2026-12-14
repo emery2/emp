@@ -13,7 +13,7 @@ import type {
   FeatureEntitlementRecord,
   ModuleEntitlementRecord,
 } from '@/shared/contracts'
-import { tenants } from '@/mocks/tenants'
+import { mockTenantRepository } from '@/shared/repositories/tenant-repository'
 import { storageGet, storageRemove, storageSet } from '@/shared/repositories/storage'
 
 const STORAGE_MODULES = 'emp-tenant-modules-v1'
@@ -54,7 +54,7 @@ function loadModules(): ModuleStore {
   const stored = readJson<ModuleStore>(STORAGE_MODULES)
   if (stored) return stored
   const seed: ModuleStore = {}
-  for (const tenant of tenants) {
+  for (const tenant of mockTenantRepository.list()) {
     seed[tenant.id] = defaultModules()
   }
   return seed
@@ -65,7 +65,7 @@ function loadFeatures(): FeatureStore {
   if (stored) return stored
   const modules = loadModules()
   const seed: FeatureStore = {}
-  for (const tenant of tenants) {
+  for (const tenant of mockTenantRepository.list()) {
     seed[tenant.id] = defaultFeaturesForModules(modules[tenant.id] ?? defaultModules())
   }
   return seed
@@ -94,7 +94,7 @@ function migrateLegacyGlobalModules(): void {
         (MODULE_IDS as readonly string[]).includes(id),
       )
     if (migrated.length > 0) {
-      for (const tenant of tenants) {
+      for (const tenant of mockTenantRepository.list()) {
         if (!moduleStore[tenant.id]) moduleStore[tenant.id] = migrated
       }
       persistModules()
@@ -236,7 +236,7 @@ export const mockEntitlementsRepository: EntitlementsRepository = {
 export function __resetEntitlementsForTests(): void {
   moduleStore = {}
   featureStore = {}
-  for (const tenant of tenants) {
+  for (const tenant of mockTenantRepository.list()) {
     moduleStore[tenant.id] = defaultModules()
     featureStore[tenant.id] = defaultFeaturesForModules(moduleStore[tenant.id])
   }

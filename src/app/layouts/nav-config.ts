@@ -115,6 +115,22 @@ export const navGroups: NavGroup[] = [
         module: 'hr',
         feature: 'hr.profile_self_service',
       },
+      {
+        label: 'My evaluations',
+        to: '/evaluations/mine',
+        icon: ClipboardList,
+        permissions: ['evaluations.respond'],
+        module: 'hr',
+        feature: 'hr.evaluations',
+      },
+      {
+        label: 'Evaluations (HR)',
+        to: '/evaluations/hr',
+        icon: ClipboardCheck,
+        permissions: ['evaluations.release', 'evaluations.view.hr'],
+        module: 'hr',
+        feature: 'hr.evaluations',
+      },
     ],
   },
   {
@@ -273,6 +289,15 @@ export function crumbsForPath(pathname: string): Crumb[] {
   }
   if (pathname.startsWith('/leave/')) {
     return [{ label: 'People' }, { label: 'Leave detail' }]
+  }
+  if (pathname.startsWith('/evaluations/hr')) {
+    return [{ label: 'People' }, { label: 'Evaluations (HR)' }]
+  }
+  if (pathname.startsWith('/evaluations/mine')) {
+    return [{ label: 'People' }, { label: 'My evaluations' }]
+  }
+  if (pathname.startsWith('/evaluations/')) {
+    return [{ label: 'People' }, { label: 'Evaluation' }]
   }
   if (pathname.startsWith('/people')) {
     return [{ label: 'People' }, { label: 'Employees' }]

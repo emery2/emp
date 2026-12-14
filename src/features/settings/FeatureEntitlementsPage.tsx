@@ -17,14 +17,13 @@ import { useAuth } from '@/hooks/useAuth'
 import { useTenant } from '@/hooks/useTenant'
 import { listFeatureManifests } from '@/modules/feature-manifests'
 import type { FeatureKey } from '@/modules/feature-keys'
-import { tenants } from '@/mocks/tenants'
 import { can } from '@/shared/policy/can'
 import { ACCESS_CONTROL_DISCLAIMER } from '@/types/access'
 
 /** Owner layer: Super Admin toggles features per tenant. */
 export function FeatureEntitlementsPage() {
   const { user } = useAuth()
-  const { tenant, setTenantId } = useTenant()
+  const { tenant, tenants, setTenantId } = useTenant()
   const [targetTenantId, setTargetTenantId] = useState(tenant.id)
   const queryClient = useQueryClient()
 

@@ -60,6 +60,13 @@ export function decide(
     }
   }
 
+  if (resource === 'tenant' && (action === 'create' || action === 'provision')) {
+    if (!hasPermission(user, 'tenants.provision')) {
+      return deny('Missing tenants.provision')
+    }
+    return allow()
+  }
+
   if (resource === 'feature' && action === 'entitle') {
     if (!hasPermission(user, 'features.entitle')) {
       return deny('Missing features.entitle')
@@ -117,6 +124,34 @@ export function decide(
       !hasPermission(user, 'leave.verify.hr')
     ) {
       return deny('Missing leave approval permission')
+    }
+  }
+
+  if (resource === 'evaluation') {
+    if (
+      !mockEntitlementsRepository.isFeatureEffectivelyEnabled(
+        context.tenantId,
+        'hr.evaluations',
+      )
+    ) {
+      return deny('Feature hr.evaluations not on plan')
+    }
+    if (
+      (action === 'create' || action === 'release' || action === 'update') &&
+      !hasPermission(user, 'evaluations.release')
+    ) {
+      return deny('Missing evaluations.release')
+    }
+    if (
+      (action === 'submit' || action === 'respond') &&
+      !hasPermission(user, 'evaluations.respond')
+    ) {
+      return deny('Missing evaluations.respond')
+    }
+    if (action === 'view' && context.permission === 'evaluations.view.hr') {
+      if (!hasPermission(user, 'evaluations.view.hr')) {
+        return deny('Missing evaluations.view.hr')
+      }
     }
   }
 

@@ -18,8 +18,10 @@ export function AppProviders() {
               position="top-right"
               richColors={false}
               closeButton
+              visibleToasts={5}
               toastOptions={{
-                className: 'bg-surface-elevated text-text-primary shadow-sm',
+                className:
+                  'z-[100] border border-divider bg-surface-elevated text-text-primary shadow-md',
               }}
             />
           </TooltipProvider>

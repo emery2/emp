@@ -8,6 +8,7 @@ import {
 } from '@/features/marketing/content'
 import { AccuracyCtaSection } from '@/features/marketing/AccuracyCtaSection'
 import { HeroVisual } from '@/features/marketing/HeroVisual'
+import { IntegrationsSection } from '@/features/marketing/IntegrationsSection'
 import { IntelligentAppsSection } from '@/features/marketing/IntelligentAppsSection'
 import { StickyProductDeck } from '@/features/marketing/StickyProductDeck'
 import { useAuth } from '@/hooks/useAuth'
@@ -157,6 +158,8 @@ export function HomePage() {
           </Button>
         </div>
       </section>
+
+      <IntegrationsSection />
 
       <AccuracyCtaSection />
     </main>

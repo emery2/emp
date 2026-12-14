@@ -42,12 +42,27 @@ export interface QuotationLine {
   unitPrice: number
 }
 
+export interface QuotationEmailDelivery {
+  id: string
+  to: string
+  subject: string
+  from: string
+  sentAt: string
+  sentByUserId: string
+  sentByName: string
+  /** Demo stand-in for branded PDF attachment */
+  attachmentName: string
+  status: 'queued' | 'sent' | 'failed'
+}
+
 export interface QuotationRecord {
   id: string
   organizationId: string
   number: string
   opportunityId?: string
   accountName: string
+  /** Default customer inbox for branded document delivery */
+  recipientEmail?: string
   ownerUserId: string
   ownerName: string
   status: QuotationStatus
@@ -57,4 +72,5 @@ export interface QuotationRecord {
   createdAt: string
   updatedAt: string
   decisions: WorkflowDecision[]
+  emailDeliveries?: QuotationEmailDelivery[]
 }

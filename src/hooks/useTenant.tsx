@@ -5,10 +5,14 @@ import {
   useEffect,
   useMemo,
   useState,
+  useSyncExternalStore,
 } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { fetchBranding, settingsKeys } from '@/api/settings'
-import { tenants } from '@/mocks/tenants'
+import {
+  getTenantsSnapshot,
+  subscribeTenants,
+} from '@/shared/repositories/tenant-repository'
 import type { Tenant } from '@/types'
 
 interface TenantContextValue {
@@ -28,8 +32,14 @@ function hexToPrimaryVars(hex: string) {
 }
 
 export function TenantProvider({ children }: { children: React.ReactNode }) {
+  const tenants = useSyncExternalStore(
+    subscribeTenants,
+    getTenantsSnapshot,
+    getTenantsSnapshot,
+  )
+
   const [tenantId, setTenantIdState] = useState(
-    () => localStorage.getItem('emp-tenant') ?? tenants[0].id,
+    () => localStorage.getItem('emp-tenant') ?? getTenantsSnapshot()[0]?.id,
   )
 
   const brandingQuery = useQuery({
@@ -37,7 +47,12 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
     queryFn: fetchBranding,
   })
 
-  const tenant = tenants.find((item) => item.id === tenantId) ?? tenants[0]
+  const tenant =
+    tenants.find((item) => item.id === tenantId) ?? tenants[0] ?? {
+      id: 'tenant-norf',
+      name: 'NORF Industries',
+      primaryColor: '#0070F2',
+    }
 
   useEffect(() => {
     const color = brandingQuery.data?.primaryColor ?? tenant.primaryColor
@@ -57,7 +72,7 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo(
     () => ({ tenant, tenants, setTenantId }),
-    [tenant, setTenantId],
+    [tenant, tenants, setTenantId],
   )
 
   return (

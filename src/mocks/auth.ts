@@ -1,5 +1,5 @@
 import { delay } from '@/mocks/delay'
-import { demoUsers, findUserByEmail, findUserById } from '@/mocks/users'
+import { findUserByEmail, findUserById, listAllUsers } from '@/mocks/users'
 import type { AppUser } from '@/types/access'
 
 const SESSION_KEY = 'emp-session-v2'
@@ -45,5 +45,5 @@ export function clearSession(): void {
 }
 
 export function listDemoAccounts(): AppUser[] {
-  return demoUsers.filter((user) => user.isActive)
+  return listAllUsers().filter((user) => user.isActive)
 }

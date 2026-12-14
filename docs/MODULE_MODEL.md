@@ -70,6 +70,10 @@ Manifest per service · per-tenant module + feature flags · enforce in router, 
 | Manufacturing | Inventory, Manufacturing, Planning, Procurement, Sales, Finance, HR |
 | Full suite | All services |
 
+## Company (tenant) registration
+
+See [`TENANT_ONBOARDING.md`](./TENANT_ONBOARDING.md). Super Administrator (or Phase 1 sign-up API) provisions the tenant and first Organization Administrator. Org Admins configure the company; they do not create new tenants.
+
 ## Frontend milestone mapping
 
 See [`../PROGRESS.md`](../PROGRESS.md). **F1** delivers manifests, feature framework, entitlement enforcement, plan-unavailable screen, contracts folder, import-boundary test, `can()` skeleton. Legacy X1 is superseded by F1.

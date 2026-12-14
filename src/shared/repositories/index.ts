@@ -14,3 +14,27 @@ export {
   type ProfileRepository,
   __resetProfileStoreForTests,
 } from './profile-repository'
+export {
+  mockTenantRepository,
+  type TenantRepository,
+  __resetTenantsForTests,
+  subscribeTenants,
+  getTenantsSnapshot,
+} from './tenant-repository'
+export {
+  provisionTenant,
+  type ProvisionTenantInput,
+  type ProvisionTenantResult,
+} from './tenant-provisioning'
+export {
+  mockEvaluationRepository,
+  type EvaluationRepository,
+  __resetEvaluationStoreForTests,
+} from './evaluation-repository'
+export {
+  mockNotificationRepository,
+  type NotificationRepository,
+  __resetNotificationsForTests,
+  subscribeNotifications,
+  getNotificationsSnapshot,
+} from './notification-repository'

@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query'
 import {
   Bell,
   Building2,
@@ -10,9 +11,10 @@ import {
   Users,
 } from 'lucide-react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { resolvePermissions } from '@/access/evaluate'
+import { hasPermission, resolvePermissions } from '@/access/evaluate'
 import { ROLE_DEFINITIONS, type RoleId } from '@/access/roles'
 import { crumbsForPath } from '@/app/layouts/nav-config'
+import { fetchIntegrations, integrationKeys } from '@/api/integrations'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import {
@@ -25,15 +27,21 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
 import { useAuth } from '@/hooks/useAuth'
+import { useNotifications } from '@/hooks/useNotifications'
 import { useShell } from '@/hooks/useShell'
 import { useTenant } from '@/hooks/useTenant'
 import { getDepartmentName } from '@/mocks/organization'
 
-const mockNotifications = [
-  { id: 'n1', title: 'Leave awaiting manager review', time: '10m ago' },
-  { id: 'n2', title: 'HR verification queue updated', time: '1h ago' },
-  { id: 'n3', title: 'Policy reminder: submit leave 5 days ahead', time: 'Yesterday' },
-]
+function relativeTime(iso: string): string {
+  const diff = Date.now() - new Date(iso).getTime()
+  const mins = Math.round(diff / 60_000)
+  if (mins < 1) return 'Just now'
+  if (mins < 60) return `${mins}m ago`
+  const hours = Math.round(mins / 60)
+  if (hours < 24) return `${hours}h ago`
+  const days = Math.round(hours / 24)
+  return days === 1 ? 'Yesterday' : `${days}d ago`
+}
 
 export function ShellBar() {
   const { pathname } = useLocation()
@@ -41,6 +49,15 @@ export function ShellBar() {
   const { user, logout, demoAccounts, switchDemoUser } = useAuth()
   const { setMobileOpen } = useShell()
   const { tenant, tenants, setTenantId } = useTenant()
+  const { items: notifications, unreadCount, markRead, markAllRead } =
+    useNotifications()
+  const canViewSettings = hasPermission(user, 'settings.view')
+  const integrationsQuery = useQuery({
+    queryKey: integrationKeys.snapshot,
+    queryFn: fetchIntegrations,
+    enabled: Boolean(user) && canViewSettings,
+    staleTime: 30_000,
+  })
 
   if (!user) return null
 
@@ -48,6 +65,8 @@ export function ShellBar() {
   const roleId = user.roleIds[0] as RoleId
   const roleLabel = ROLE_DEFINITIONS[roleId]?.label ?? user.roleIds[0]
   const crumbs = crumbsForPath(pathname)
+  const gmail = integrationsQuery.data?.connectors.find((c) => c.id === 'gmail')
+  const gmailConnected = gmail?.status === 'connected'
 
   return (
     <header className="flex h-shell items-center gap-3 border-b border-divider bg-surface px-3 md:px-4">
@@ -119,19 +138,81 @@ export function ShellBar() {
         </DropdownMenu>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" aria-label="Notifications">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="relative"
+              aria-label={
+                unreadCount
+                  ? `Notifications (${unreadCount} unread)`
+                  : 'Notifications'
+              }
+            >
               <Bell className="h-4 w-4" strokeWidth={1.5} />
+              {unreadCount > 0 ? (
+                <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-danger" />
+              ) : null}
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-80">
-            <DropdownMenuLabel>Notifications</DropdownMenuLabel>
+            <div className="flex items-center justify-between px-2 py-1.5">
+              <DropdownMenuLabel className="p-0">Notifications</DropdownMenuLabel>
+              {unreadCount > 0 ? (
+                <button
+                  type="button"
+                  className="text-[11px] text-primary hover:underline"
+                  onClick={() => markAllRead()}
+                >
+                  Mark all read
+                </button>
+              ) : null}
+            </div>
             <DropdownMenuSeparator />
-            {mockNotifications.map((item) => (
-              <DropdownMenuItem key={item.id} className="flex flex-col items-start gap-0.5">
-                <span className="text-sm">{item.title}</span>
-                <span className="text-xs text-text-muted">{item.time}</span>
-              </DropdownMenuItem>
-            ))}
+            {notifications.length === 0 ? (
+              <div className="px-2 py-3 text-sm text-text-muted">
+                No notifications yet.
+              </div>
+            ) : (
+              notifications.slice(0, 12).map((item) => (
+                <DropdownMenuItem
+                  key={item.id}
+                  className="flex flex-col items-start gap-0.5"
+                  onClick={() => {
+                    markRead(item.id)
+                    if (item.href) navigate(item.href)
+                  }}
+                >
+                  <span
+                    className={
+                      item.read
+                        ? 'text-sm text-text-secondary'
+                        : 'text-sm font-medium text-text-primary'
+                    }
+                  >
+                    {item.title}
+                  </span>
+                  <span className="text-xs text-text-muted line-clamp-2">
+                    {item.body}
+                  </span>
+                  <span className="text-[11px] text-text-muted">
+                    {relativeTime(item.createdAt)}
+                  </span>
+                </DropdownMenuItem>
+              ))
+            )}
+            {canViewSettings ? (
+              <>
+                <DropdownMenuSeparator />
+                <div className="px-2 py-1.5 text-[11px] leading-4 text-text-muted">
+                  {gmailConnected
+                    ? `Also delivered via Gmail (${gmail?.accountLabel}).`
+                    : 'Connect Gmail in Settings → Integrations to email these alerts.'}
+                </div>
+                <DropdownMenuItem onClick={() => navigate('/settings/integrations')}>
+                  Email integrations
+                </DropdownMenuItem>
+              </>
+            ) : null}
           </DropdownMenuContent>
         </DropdownMenu>
         <Button variant="ghost" size="icon" asChild aria-label="Open calendar">
@@ -153,43 +234,61 @@ export function ShellBar() {
               </span>
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-64">
-            <DropdownMenuLabel>
-              {getDepartmentName(user.departmentId)}
-            </DropdownMenuLabel>
-            <DropdownMenuItem onClick={() => navigate('/profile')}>
-              <UserRound className="mr-2 h-4 w-4" strokeWidth={1.5} />
-              Profile
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuLabel>
-              <span className="mr-2 rounded-sm bg-warning/20 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-warning">
-                Dev
-              </span>
-              Switch demo user
-            </DropdownMenuLabel>
-            {demoAccounts.map((account) => (
-              <DropdownMenuItem
-                key={account.id}
-                onClick={() => void switchDemoUser(account.id).then(() => navigate('/app'))}
-              >
-                <Users className="mr-2 h-4 w-4" strokeWidth={1.5} />
-                {account.firstName} {account.lastName}
+          <DropdownMenuContent
+            align="end"
+            className="flex max-h-[min(28rem,75vh)] w-72 flex-col overflow-hidden p-0"
+          >
+            <div className="shrink-0 p-1">
+              <DropdownMenuLabel>
+                {getDepartmentName(user.departmentId)}
+              </DropdownMenuLabel>
+              <DropdownMenuItem onClick={() => navigate('/profile')}>
+                <UserRound className="mr-2 h-4 w-4" strokeWidth={1.5} />
+                Profile
               </DropdownMenuItem>
-            ))}
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              onClick={() => {
-                logout()
-                navigate('/login')
-              }}
-            >
-              <LogOut className="mr-2 h-4 w-4" strokeWidth={1.5} />
-              Sign out
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <div className="px-2 py-1.5 text-[11px] text-text-muted">
-              Permissions: {resolvePermissions(user).size}
+              <DropdownMenuSeparator />
+              <DropdownMenuLabel>
+                <span className="mr-2 rounded-sm bg-warning/20 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-warning">
+                  Dev
+                </span>
+                Switch demo user
+              </DropdownMenuLabel>
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-1">
+              {demoAccounts.map((account) => (
+                <DropdownMenuItem
+                  key={account.id}
+                  className="items-start py-2"
+                  onClick={() =>
+                    void switchDemoUser(account.id).then(() => navigate('/app'))
+                  }
+                >
+                  <Users
+                    className="mr-2 mt-0.5 h-4 w-4 shrink-0"
+                    strokeWidth={1.5}
+                  />
+                  <span className="flex min-w-0 flex-col">
+                    <span className="font-semibold leading-5">{account.title}</span>
+                    <span className="text-xs text-text-muted">
+                      {account.firstName} {account.lastName}
+                    </span>
+                  </span>
+                </DropdownMenuItem>
+              ))}
+            </div>
+            <div className="shrink-0 border-t border-divider p-1">
+              <DropdownMenuItem
+                onClick={() => {
+                  logout()
+                  navigate('/login')
+                }}
+              >
+                <LogOut className="mr-2 h-4 w-4" strokeWidth={1.5} />
+                Sign out
+              </DropdownMenuItem>
+              <div className="px-2 py-1.5 text-[11px] text-text-muted">
+                Permissions: {resolvePermissions(user).size}
+              </div>
             </div>
           </DropdownMenuContent>
         </DropdownMenu>

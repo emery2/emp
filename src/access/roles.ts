@@ -29,6 +29,7 @@ const employeeBase: Permission[] = [
   'dashboard.employee.view',
   'leave.request',
   'profile.edit.self',
+  'evaluations.respond',
   'calendar.view',
 ]
 
@@ -41,6 +42,7 @@ export const ROLE_DEFINITIONS: Record<RoleId, RoleDefinition> = {
       'dashboard.admin.view',
       'features.entitle',
       'features.configure',
+      'tenants.provision',
       'modules.configure',
       'access.roles.manage',
       'settings.view',
@@ -68,6 +70,7 @@ export const ROLE_DEFINITIONS: Record<RoleId, RoleDefinition> = {
       'employees.view',
       'profile.edit.self',
       'profile.approve.hr',
+      'evaluations.view.hr',
       'reports.organization.view',
       'crm.leads.view',
       'crm.opportunities.view',
@@ -117,6 +120,8 @@ export const ROLE_DEFINITIONS: Record<RoleId, RoleDefinition> = {
       'leave.verify.hr',
       'leave.approve.department',
       'profile.approve.hr',
+      'evaluations.release',
+      'evaluations.view.hr',
       'features.configure',
       'settings.view',
     ],
@@ -132,6 +137,8 @@ export const ROLE_DEFINITIONS: Record<RoleId, RoleDefinition> = {
       'leave.verify.hr',
       'leave.approve.department',
       'profile.approve.hr',
+      'evaluations.release',
+      'evaluations.view.hr',
       'features.configure',
       'settings.view',
       'reports.organization.view',
@@ -214,6 +221,8 @@ export const ROLE_DEFINITIONS: Record<RoleId, RoleDefinition> = {
       'reports.organization.view',
       'calendar.view',
       'leave.request',
+      /** Reviews HR Head evaluation questionnaires (SoD). */
+      'evaluations.view.hr',
     ],
   },
 }

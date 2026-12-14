@@ -17,10 +17,12 @@ import {
   canMarkQuotationSent,
   canSalesSubmitQuotation,
 } from '@/features/erp/quotation-rules'
+import { assertGmailReadyForDocuments } from '@/mocks/integrations'
 import type { AppUser } from '@/types/access'
 import type {
   OpportunityRecord,
   OpportunityStage,
+  QuotationEmailDelivery,
   QuotationRecord,
 } from '@/types/commercial'
 
@@ -91,6 +93,13 @@ export async function convertOpportunityToQuotation(
     number: nextQuotationNumber(),
     opportunityId: opportunity.id,
     accountName: opportunity.accountName,
+    recipientEmail: `${opportunity.contactName
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '.')
+      .replace(/^\.|\.$/g, '')}@${opportunity.accountName
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '')
+      .slice(0, 18)}.example`,
     ownerUserId: actor.id,
     ownerName: `${actor.firstName} ${actor.lastName}`,
     status: 'pending_finance',
@@ -205,5 +214,70 @@ export async function decideQuotation(
     )
   }
 
+  return updated
+}
+
+export async function sendQuotationByEmail(
+  actor: AppUser,
+  quotationId: string,
+  input: { to: string; note?: string },
+): Promise<QuotationRecord> {
+  await delay(450)
+  const current = getQuotation(quotationId)
+  if (!current) throw new Error('Quotation not found')
+  if (!canMarkQuotationSent(actor, current) && current.status !== 'sent') {
+    throw new Error('Approve the quotation before emailing the document')
+  }
+  if (current.status !== 'approved' && current.status !== 'sent') {
+    throw new Error('Only approved (or already sent) quotations can be emailed')
+  }
+
+  const to = input.to.trim()
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
+    throw new Error('Enter a valid recipient email')
+  }
+
+  const { from } = assertGmailReadyForDocuments()
+  const now = new Date().toISOString()
+  const attachmentName = `${current.number}-branded.pdf`
+  const delivery: QuotationEmailDelivery = {
+    id: `qed-${Date.now()}`,
+    to,
+    subject: `${current.number} — Quotation for ${current.accountName}`,
+    from,
+    sentAt: now,
+    sentByUserId: actor.id,
+    sentByName: `${actor.firstName} ${actor.lastName}`,
+    attachmentName,
+    status: 'sent',
+  }
+
+  const commentParts = [
+    `Emailed branded PDF (${attachmentName}) to ${to} via ${from}`,
+  ]
+  if (input.note?.trim()) commentParts.push(input.note.trim())
+
+  const updated: QuotationRecord = {
+    ...current,
+    status: 'sent',
+    recipientEmail: to,
+    updatedAt: now,
+    emailDeliveries: [...(current.emailDeliveries ?? []), delivery],
+    decisions: [
+      ...current.decisions,
+      {
+        id: createDecisionId(),
+        actorId: actor.id,
+        actorName: `${actor.firstName} ${actor.lastName}`,
+        action: 'send',
+        comment: commentParts.join(' · '),
+        at: now,
+      },
+    ],
+  }
+
+  replaceQuotations(
+    listQuotations().map((item) => (item.id === quotationId ? updated : item)),
+  )
   return updated
 }
