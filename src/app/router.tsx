@@ -12,7 +12,15 @@ import { ResetPasswordPage } from '@/features/auth/ResetPasswordPage'
 import { CalendarPage } from '@/features/calendar/CalendarPage'
 import { OpportunitiesPage } from '@/features/crm/OpportunitiesPage'
 import { OpportunityDetailPage } from '@/features/crm/OpportunityDetailPage'
+import { ContactDetailPage } from '@/features/customers/ContactDetailPage'
+import { ContactsPage } from '@/features/customers/ContactsPage'
+import { CrmTicketDetailPage } from '@/features/customers/CrmTicketDetailPage'
+import { CrmTicketsPage } from '@/features/customers/CrmTicketsPage'
+import { CustomerDetailPage } from '@/features/customers/CustomerDetailPage'
+import { CustomersPage } from '@/features/customers/CustomersPage'
 import { LeadsPage } from '@/features/customers/LeadsPage'
+import { PipelinePage } from '@/features/customers/PipelinePage'
+import { RetentionPage } from '@/features/customers/RetentionPage'
 import { AdminDashboard } from '@/features/dashboard/AdminDashboard'
 import { BoardDashboard } from '@/features/dashboard/BoardDashboard'
 import { DashboardRedirect } from '@/features/dashboard/DashboardRedirect'
@@ -24,7 +32,7 @@ import { ManagerDashboard } from '@/features/dashboard/ManagerDashboard'
 import { OperationsDashboard } from '@/features/dashboard/OperationsDashboard'
 import { QuotationDetailPage } from '@/features/erp/QuotationDetailPage'
 import { QuotationsPage } from '@/features/erp/QuotationsPage'
-import { CustomersPage } from '@/features/marketing/CustomersPage'
+import { CustomersPage as MarketingCustomersPage } from '@/features/marketing/CustomersPage'
 import { HomePage } from '@/features/marketing/HomePage'
 import { MarketingLayout } from '@/features/marketing/MarketingLayout'
 import {
@@ -75,7 +83,7 @@ export const router = createBrowserRouter([
       { path: '/products', element: <ProductsPage /> },
       { path: '/products/:slug', element: <ProductDetailPage /> },
       { path: '/why-emp', element: <WhyEmpPage /> },
-      { path: '/customers', element: <CustomersPage /> },
+      { path: '/customers', element: <MarketingCustomersPage /> },
       { path: '/industries', element: <IndustriesPage /> },
       { path: '/events', element: <EventsPage /> },
       { path: '/learning', element: <LearningPage /> },
@@ -299,6 +307,22 @@ export const router = createBrowserRouter([
                 ),
                 children: [
                   { path: '/customers/leads', element: <LeadsPage /> },
+                  { path: '/customers/contacts', element: <ContactsPage /> },
+                  {
+                    path: '/customers/contacts/:id',
+                    element: <ContactDetailPage />,
+                  },
+                  { path: '/crm/customers', element: <CustomersPage /> },
+                  {
+                    path: '/crm/customers/:id',
+                    element: <CustomerDetailPage />,
+                  },
+                  { path: '/crm/tickets', element: <CrmTicketsPage /> },
+                  {
+                    path: '/crm/tickets/:id',
+                    element: <CrmTicketDetailPage />,
+                  },
+                  { path: '/crm/retention', element: <RetentionPage /> },
                 ],
               },
               {
@@ -318,6 +342,10 @@ export const router = createBrowserRouter([
                   {
                     path: '/crm/opportunities/:id',
                     element: <OpportunityDetailPage />,
+                  },
+                  {
+                    path: '/customers/pipeline',
+                    element: <PipelinePage />,
                   },
                 ],
               },

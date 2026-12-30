@@ -1,10 +1,11 @@
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ColumnDef, SortingState } from '@tanstack/react-table'
 import { Contact } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
-import { crmKeys, fetchContacts } from '@/api/crm'
+import { createContact, crmKeys, fetchContacts, fetchCustomers } from '@/api/crm'
+import { PermissionGate } from '@/access/guards'
 import { CollectionToolbar } from '@/components/shared/CollectionToolbar'
 import { DataTable } from '@/components/shared/DataTable'
 import { FilterBar } from '@/components/shared/FilterBar'
@@ -14,7 +15,12 @@ import { CustomViewStub } from '@/components/shared/views/CustomViewStub'
 import { GridView } from '@/components/shared/views/GridView'
 import { SplitView } from '@/components/shared/views/SplitView'
 import { TileView } from '@/components/shared/views/TileView'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { useAuth } from '@/hooks/useAuth'
 import { useCollectionView } from '@/hooks/useCollectionView'
+import { useTenant } from '@/hooks/useTenant'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { formatCurrency, formatDate } from '@/lib/formatters'
 import { sortCollection } from '@/lib/sort-collection'
@@ -37,6 +43,19 @@ const sortOptions = [
 
 export function ContactsPage() {
   const navigate = useNavigate()
+  const { user } = useAuth()
+  const { tenant } = useTenant()
+  const queryClient = useQueryClient()
+  const [creating, setCreating] = useState(false)
+  const [form, setForm] = useState({
+    firstName: '',
+    lastName: '',
+    email: '',
+    phone: '',
+    company: '',
+    title: '',
+    customerId: '',
+  })
   const { view, setView, allowed } = useCollectionView(
     'customers/contacts',
     VIEWS,
@@ -52,8 +71,28 @@ export function ContactsPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null)
 
   const query = useQuery({
-    queryKey: crmKeys.contacts(`${debounced}:${status}`),
-    queryFn: () => fetchContacts({ q: debounced, status }),
+    queryKey: crmKeys.contacts(tenant.id, `${debounced}:${status}`),
+    queryFn: () => fetchContacts(tenant.id, { q: debounced, status }),
+  })
+  const customersQuery = useQuery({
+    queryKey: crmKeys.customers(tenant.id, 'all'),
+    queryFn: () => fetchCustomers(tenant.id),
+  })
+  const createMutation = useMutation({
+    mutationFn: () => {
+      if (!user) throw new Error('Not signed in')
+      return createContact(tenant.id, user, {
+        ...form,
+        customerId: form.customerId || undefined,
+      })
+    },
+    onSuccess: (created) => {
+      void queryClient.invalidateQueries({ queryKey: ['contacts'] })
+      toast.success('Contact created')
+      setCreating(false)
+      navigate(`/customers/contacts/${created.id}`)
+    },
+    onError: (error: Error) => toast.error(error.message),
   })
 
   const rows = useMemo(
@@ -94,7 +133,7 @@ export function ContactsPage() {
           </div>
         ),
       },
-      { accessorKey: 'company', header: 'Company' },
+      { accessorKey: 'company', header: 'Account' },
       { accessorKey: 'email', header: 'Email' },
       { accessorKey: 'ownerName', header: 'Owner' },
       {
@@ -131,7 +170,8 @@ export function ContactsPage() {
   const empty = {
     icon: Contact,
     title: 'No contacts yet',
-    description: 'Customer contacts will appear here.',
+    description:
+      'Add a stakeholder, buyer, or site contact and link them to an account.',
   }
 
   const activeFilters = (search ? 1 : 0) + (status !== 'all' ? 1 : 0)
@@ -140,8 +180,96 @@ export function ContactsPage() {
     <div>
       <PageHeader
         title="Contacts"
-        description="Customers and key stakeholders."
+        description="People at your accounts: client stakeholders, buyers, plant leads, and sponsors."
+        actions={
+          <PermissionGate permission="crm.leads.manage">
+            <Button type="button" onClick={() => setCreating((v) => !v)}>
+              {creating ? 'Cancel' : 'Add contact'}
+            </Button>
+          </PermissionGate>
+        }
       />
+      {creating ? (
+        <form
+          className="mb-4 grid gap-3 bg-surface p-4 sm:grid-cols-2"
+          onSubmit={(e) => {
+            e.preventDefault()
+            createMutation.mutate()
+          }}
+        >
+          <div>
+            <Label htmlFor="c-first">First name</Label>
+            <Input
+              id="c-first"
+              required
+              value={form.firstName}
+              onChange={(e) => setForm({ ...form, firstName: e.target.value })}
+            />
+          </div>
+          <div>
+            <Label htmlFor="c-last">Last name</Label>
+            <Input
+              id="c-last"
+              required
+              value={form.lastName}
+              onChange={(e) => setForm({ ...form, lastName: e.target.value })}
+            />
+          </div>
+          <div>
+            <Label htmlFor="c-email">Email</Label>
+            <Input
+              id="c-email"
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+            />
+          </div>
+          <div>
+            <Label htmlFor="c-phone">Phone</Label>
+            <Input
+              id="c-phone"
+              value={form.phone}
+              onChange={(e) => setForm({ ...form, phone: e.target.value })}
+            />
+          </div>
+          <div>
+            <Label htmlFor="c-company">Account name</Label>
+            <Input
+              id="c-company"
+              value={form.company}
+              onChange={(e) => setForm({ ...form, company: e.target.value })}
+            />
+          </div>
+          <div>
+            <Label htmlFor="c-title">Role</Label>
+            <Input
+              id="c-title"
+              value={form.title}
+              onChange={(e) => setForm({ ...form, title: e.target.value })}
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <Label htmlFor="c-customer">Account</Label>
+            <select
+              id="c-customer"
+              className="flex h-9 w-full rounded-md border border-border bg-background px-3 text-sm"
+              value={form.customerId}
+              onChange={(e) => setForm({ ...form, customerId: e.target.value })}
+            >
+              <option value="">No account yet</option>
+              {(customersQuery.data ?? []).map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <Button type="submit" disabled={createMutation.isPending}>
+              Save contact
+            </Button>
+          </div>
+        </form>
+      ) : null}
       <FilterBar
         search={{
           value: search,

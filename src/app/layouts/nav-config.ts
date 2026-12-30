@@ -144,6 +144,41 @@ export const navGroups: NavGroup[] = [
         module: 'crm',
       },
       {
+        label: 'Accounts',
+        to: '/crm/customers',
+        icon: Users,
+        permissions: ['crm.leads.view', 'crm.leads.manage'],
+        module: 'crm',
+      },
+      {
+        label: 'Contacts',
+        to: '/customers/contacts',
+        icon: UserPlus,
+        permissions: ['crm.leads.view', 'crm.leads.manage'],
+        module: 'crm',
+      },
+      {
+        label: 'Pipeline',
+        to: '/customers/pipeline',
+        icon: BriefcaseBusiness,
+        permissions: ['crm.opportunities.view', 'crm.opportunities.manage'],
+        module: 'crm',
+      },
+      {
+        label: 'Tickets',
+        to: '/crm/tickets',
+        icon: Headphones,
+        permissions: ['crm.leads.view', 'crm.leads.manage'],
+        module: 'crm',
+      },
+      {
+        label: 'Retention',
+        to: '/crm/retention',
+        icon: FileWarning,
+        permissions: ['crm.leads.view', 'crm.leads.manage'],
+        module: 'crm',
+      },
+      {
         label: 'Opportunities',
         to: '/crm/opportunities',
         icon: BriefcaseBusiness,
@@ -257,6 +292,24 @@ export interface Crumb {
 export function crumbsForPath(pathname: string): Crumb[] {
   if (pathname.startsWith('/crm/opportunities')) {
     return [{ label: 'CRM' }, { label: 'Opportunities' }]
+  }
+  if (pathname.startsWith('/crm/customers')) {
+    return [{ label: 'CRM' }, { label: 'Accounts' }]
+  }
+  if (pathname.startsWith('/crm/tickets')) {
+    return [{ label: 'CRM' }, { label: 'Tickets' }]
+  }
+  if (pathname.startsWith('/crm/retention')) {
+    return [{ label: 'CRM' }, { label: 'Retention' }]
+  }
+  if (pathname.startsWith('/customers/contacts')) {
+    return [{ label: 'CRM' }, { label: 'Contacts' }]
+  }
+  if (pathname.startsWith('/customers/pipeline')) {
+    return [{ label: 'CRM' }, { label: 'Pipeline' }]
+  }
+  if (pathname.startsWith('/customers/leads')) {
+    return [{ label: 'CRM' }, { label: 'Leads' }]
   }
   if (pathname.startsWith('/erp/quotations')) {
     return [{ label: 'ERP' }, { label: 'Quotations' }]

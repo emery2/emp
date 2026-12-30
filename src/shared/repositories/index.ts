@@ -32,6 +32,10 @@ export {
   __resetEvaluationStoreForTests,
 } from './evaluation-repository'
 export {
+  mockCrmRepository,
+  __resetCrmStoreForTests,
+} from './crm-repository'
+export {
   mockNotificationRepository,
   type NotificationRepository,
   __resetNotificationsForTests,

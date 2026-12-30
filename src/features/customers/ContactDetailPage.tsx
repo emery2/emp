@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
-import { useParams } from 'react-router-dom'
-import { crmKeys, fetchContact } from '@/api/crm'
+import { Link, useParams } from 'react-router-dom'
+import { crmKeys, fetchActivities, fetchContact, fetchCustomer } from '@/api/crm'
+import { useTenant } from '@/hooks/useTenant'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { QueryError } from '@/components/shared/QueryState'
 import { StatusBadge } from '@/components/shared/StatusBadge'
@@ -10,10 +11,21 @@ import { formatCurrency, formatDate } from '@/lib/formatters'
 
 export function ContactDetailPage() {
   const { id = '' } = useParams()
+  const { tenant } = useTenant()
   const query = useQuery({
-    queryKey: crmKeys.contact(id),
-    queryFn: () => fetchContact(id),
+    queryKey: crmKeys.contact(tenant.id, id),
+    queryFn: () => fetchContact(tenant.id, id),
     enabled: Boolean(id),
+  })
+  const customerQuery = useQuery({
+    queryKey: crmKeys.customer(tenant.id, query.data?.customerId ?? ''),
+    queryFn: () => fetchCustomer(tenant.id, query.data!.customerId!),
+    enabled: Boolean(query.data?.customerId),
+  })
+  const activityQuery = useQuery({
+    queryKey: crmKeys.activities(tenant.id, query.data?.customerId ?? ''),
+    queryFn: () => fetchActivities(tenant.id, query.data!.customerId!),
+    enabled: Boolean(query.data?.customerId),
   })
 
   if (query.isLoading) {
@@ -43,7 +55,7 @@ export function ContactDetailPage() {
         description={`${contact.title} · ${contact.company}`}
         backTo="/customers/contacts"
         breadcrumbs={[
-          { label: 'Customers', href: '/customers/contacts' },
+          { label: 'CRM' },
           { label: 'Contacts', href: '/customers/contacts' },
           { label: `${contact.firstName} ${contact.lastName}` },
         ]}
@@ -64,7 +76,20 @@ export function ContactDetailPage() {
           <CardContent className="grid gap-4 sm:grid-cols-2">
             <Field label="Email" value={contact.email} />
             <Field label="Phone" value={contact.phone} />
-            <Field label="Company" value={contact.company} />
+            <Field label="Account name" value={contact.company} />
+            <div>
+              <p className="text-xs text-text-muted">Account</p>
+              {customerQuery.data ? (
+                <Link
+                  to={`/crm/customers/${customerQuery.data.id}`}
+                  className="text-sm text-primary hover:underline"
+                >
+                  {customerQuery.data.name}
+                </Link>
+              ) : (
+                <p className="text-sm text-text-primary">—</p>
+              )}
+            </div>
             <Field label="Owner" value={contact.ownerName} />
             <Field
               label="Lifetime value"
@@ -87,6 +112,25 @@ export function ContactDetailPage() {
           </CardContent>
         </Card>
       </div>
+      {activityQuery.data?.length ? (
+        <Card className="mt-4">
+          <CardHeader>
+            <CardTitle>Relationship log</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            {activityQuery.data
+              .filter((a) => !a.contactId || a.contactId === contact.id)
+              .map((a) => (
+                <div key={a.id} className="text-sm">
+                  <p className="font-medium">
+                    {a.type} · {a.subject}
+                  </p>
+                  <p className="text-text-secondary">{a.body}</p>
+                </div>
+              ))}
+          </CardContent>
+        </Card>
+      ) : null}
     </div>
   )
 }

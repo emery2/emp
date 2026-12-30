@@ -102,6 +102,8 @@ export interface Lead {
 
 export interface Contact {
   id: string
+  tenantId?: string
+  customerId?: string
   firstName: string
   lastName: string
   email: string
@@ -113,6 +115,65 @@ export interface Contact {
   lifetimeValue: number
   lastActivityAt: string
   notes?: string
+}
+
+export type CustomerStatus = 'active' | 'at_risk' | 'churned'
+
+/** Org-type tag on a Customer record. UI calls the record an Account. */
+export type CustomerAccountType =
+  | 'agency'
+  | 'technology'
+  | 'industrial'
+  | 'corporate'
+  | 'other'
+
+export interface Customer {
+  id: string
+  tenantId: string
+  name: string
+  email: string
+  phone: string
+  ownerName: string
+  status: CustomerStatus
+  accountType: CustomerAccountType
+  lifetimeValue: number
+  healthScore: number
+  renewalDate: string
+  lastActivityAt: string
+  notes?: string
+  createdAt: string
+}
+
+export type CrmActivityType = 'call' | 'email' | 'meeting' | 'note' | 'document'
+
+export interface CrmActivity {
+  id: string
+  tenantId: string
+  customerId: string
+  contactId?: string
+  type: CrmActivityType
+  subject: string
+  body: string
+  actorName: string
+  at: string
+}
+
+export type CrmTicketStatus = 'open' | 'pending' | 'resolved'
+export type CrmTicketPriority = 'low' | 'medium' | 'high'
+
+export interface CrmTicket {
+  id: string
+  tenantId: string
+  customerId: string
+  customerName: string
+  contactId?: string
+  subject: string
+  description: string
+  status: CrmTicketStatus
+  priority: CrmTicketPriority
+  ownerName: string
+  createdAt: string
+  updatedAt: string
 }
 
 export interface PipelineStage {

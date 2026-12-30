@@ -166,4 +166,15 @@ export const deals: Deal[] = [
     probability: 15,
     expectedCloseDate: '2027-02-01',
   },
+  {
+    id: 'deal-7',
+    title: 'Northline Studio retainer',
+    company: 'Northline Studio',
+    stageId: 'stage-negotiation',
+    value: 84000,
+    ownerName: 'Amara Diallo',
+    probability: 80,
+    expectedCloseDate: '2027-03-15',
+    status: 'info',
+  },
 ]
